@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "product": "MoveSpeech",
-  "version": "1.0.4",
-  "sequence": 9,
-  "summary": "Restore Move Speech on the November 11 firmware build.",
-  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.4/MoveSpeech-1.0.4.zip",
-  "bytes": 30605,
-  "sha256": "cc23d1903b267ac5d6c49232e48ce767e3eb296b0f3505f9119d0ef852e37447",
+  "version": "1.0.5",
+  "sequence": 10,
+  "summary": "Restore Move Speech after updating to the 28 November 2026 Move firmware build.",
+  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.5/MoveSpeech-1.0.5.zip",
+  "bytes": 30970,
+  "sha256": "422d048fdcaee5ff3df83029616f3c5254c078d19194e2bc216e71175ae76a8c",
   "files": {
     "Manual.html": {
-      "bytes": 11583,
-      "sha256": "0f88dde5f5e001f9059dcaee48a3e07e4bd2e79cc6250801108e6475bfcadc14",
+      "bytes": 11819,
+      "sha256": "735c02d137e42bb9a0ea7a43c9c629b4903cde06f9db223c26ccd8dba0bff5f3",
       "mode": 420
     },
     "catalog.json": {
-      "bytes": 22017,
-      "sha256": "8bb8ba6d3cc0cc56fb8912428d43a78ab74f03ff136b080be34821d1b38789ad",
+      "bytes": 25002,
+      "sha256": "f5b183e048ac5ce31090cd0d5313fecaea4cfbc28b4b8533e5458b129d46d323",
       "mode": 420
     },
     "detect_native.py": {
@@ -45,7 +45,7 @@
     },
     "install.py": {
       "bytes": 8742,
-      "sha256": "ca60e94d3c479119a5c1d7fd1a75987e36111b110d6fdcafac3e7d44a8f22346",
+      "sha256": "d755e2561f67a9259c0de1d9954039fcdab25ba806fb294a6128446b291dbb18",
       "mode": 420
     },
     "install.sh": {

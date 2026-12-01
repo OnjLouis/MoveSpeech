@@ -63,6 +63,10 @@ power during installation.
 
 ## Compatibility
 
+The 28 November 2026 Move build was tested on a physical Move with Schwung
+for Sampling, held-step velocity and the Wi-Fi password character selector.
+Slice and loaded-sample controls were also checked offline.
+
 The 11 November 2026 Move build, firmware 2.1.5 and 2.1.5b2 have been tested on a physical Move with Schwung, including
 Sampling, Slice, loaded-sample controls, held-step velocity and the Wi-Fi
 password character selector. The installer's
