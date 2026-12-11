@@ -15,7 +15,7 @@ from device import Device, atomic, secure
 from engine import Operation
 from verify import load_package
 
-VERSION = '1.0.5'
+VERSION = '1.0.6'
 TERMINAL_PHASES = {'installed', 'uninstalled', 'failed'}
 
 

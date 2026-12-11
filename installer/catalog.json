@@ -728,6 +728,107 @@
       "segment_address": 31457280,
       "hardware_verified": true,
       "candidate_sha256": "274ea0e1258c21685afb193608d184116a97714ae2b9ef09c195c6a580e829b0"
+    },
+    "803d0df5d72a48aa02cd4286d193c4e64f753703ab7b027d770c53cea400f3fb": {
+      "version": "2026-12-08 Move build",
+      "bytes": 31043344,
+      "addresses": {
+        "sampling_call": 8824800,
+        "gain_call": 8813372,
+        "slice_count_call": 9662992,
+        "slice_waveform_call": 9662712,
+        "sample_waveform_tail": 9459508,
+        "step_velocity_call": 10029772,
+        "velocity_caller": 8020980,
+        "wifi_character_call": 8040824,
+        "draw_text": 15458704,
+        "screenreader_set": 9691992,
+        "waveform_draw": 10041740,
+        "waveform_header_draw": 10044892,
+        "header_single": 10046804,
+        "header_pair": 10046888,
+        "draw_lines": 15460204
+      },
+      "fingerprints": {
+        "sampling_call": {
+          "bytes": 1964,
+          "site_offset": 1136,
+          "sha256": "7ce8829d320a9851a404d9957fe0f65ed5fa5f190df47f7586c7ab1b272c3792"
+        },
+        "gain_call": {
+          "bytes": 448,
+          "site_offset": 212,
+          "sha256": "3a88a3b7369831ffe29809b06206bf31697e0b961ae22cf71f94f26ff1905057"
+        },
+        "slice_count_call": {
+          "bytes": 468,
+          "site_offset": 380,
+          "sha256": "bab248dc04aa681cba5bd29eb7164db8a2847e88f7a4ce59781cab08029dd794"
+        },
+        "slice_waveform_call": {
+          "bytes": 468,
+          "site_offset": 100,
+          "sha256": "bab248dc04aa681cba5bd29eb7164db8a2847e88f7a4ce59781cab08029dd794"
+        },
+        "sample_waveform_tail": {
+          "bytes": 28,
+          "site_offset": 24,
+          "sha256": "47ba1828a9573d52023a238770018282eb89ad5c681e15438898f26713fff40f"
+        },
+        "step_velocity_call": {
+          "bytes": 2380,
+          "site_offset": 1780,
+          "sha256": "1ed6fd7e5d56b1c7a5b56154dad1200bbf7a5907ffaccc152dcb96050906499c"
+        },
+        "velocity_caller": {
+          "bytes": 24056,
+          "site_offset": 17020,
+          "sha256": "344abe21392199d4a8bc1e8f39622ce0f3e444b84b5a5b01e28bf5162d7650c4"
+        },
+        "wifi_character_call": {
+          "bytes": 884,
+          "site_offset": 648,
+          "sha256": "231fced859d7509213eb88952bc0ea3b90c2d09968ea161469d8291d7d0bcedb"
+        },
+        "draw_text": {
+          "bytes": 1160,
+          "site_offset": 0,
+          "sha256": "f4ef6f160c43aea86df88987177c60a89a959b7a75c3e3d869e3a38e35e024ea"
+        },
+        "screenreader_set": {
+          "bytes": 220,
+          "site_offset": 0,
+          "sha256": "69f830682cea694eb26e75393c99403e33e94025082682506ef2a63d53cf1e6f"
+        },
+        "waveform_draw": {
+          "bytes": 568,
+          "site_offset": 0,
+          "sha256": "ac20f7170192991ea0bdcb2e8b3ad310deebdcbcb5714860e58c16fb56fcd11b"
+        },
+        "waveform_header_draw": {
+          "bytes": 1912,
+          "site_offset": 0,
+          "sha256": "67295628c25b133c227e508f94b5eb2aa86fe68c6c88e51c85770214aaeeffcd"
+        },
+        "header_single": {
+          "bytes": 84,
+          "site_offset": 0,
+          "sha256": "05413fb90d84d7debc8d7d5cd5e4a11f0039a4f1cce39b3ef1fd491ff65415b2"
+        },
+        "header_pair": {
+          "bytes": 148,
+          "site_offset": 0,
+          "sha256": "f5a0b18e09772221810fed217d2397fb5bfd40a6177ef83352742f6b90d9cc16"
+        },
+        "draw_lines": {
+          "bytes": 980,
+          "site_offset": 0,
+          "sha256": "86d4d4a67e245245964ff1ab3563089e076c00c69b1c6f9fce172e0389847824"
+        }
+      },
+      "segment_address": 31457280,
+      "hardware_verified": true,
+      "candidate_sha256": "d62a778b6d18a6fbf1adc2504b6c6408a3a02dbb7e8616f897b1c6e4e1581118"
     }
   }
 }
