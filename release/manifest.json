@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "product": "MoveSpeech",
-  "version": "1.0.6",
-  "sequence": 11,
-  "summary": "Restore Move Speech on the Move build dated 8 December 2026.",
-  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.6/MoveSpeech-1.0.6.zip",
-  "bytes": 31525,
-  "sha256": "441e428f2cb169b99f6e261cfcbb9d27db701a3dd349dc8e7e22ea3622e1b60c",
+  "version": "1.0.7",
+  "sequence": 13,
+  "summary": "Add signed compatibility matching and reversible on-device trials for future Move firmware",
+  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.7/MoveSpeech-1.0.7.zip",
+  "bytes": 35564,
+  "sha256": "d309c75fa4b4230c344f085f1f707448da03223532b5df6bcb6372f2b5d0e67c",
   "files": {
     "Manual.html": {
-      "bytes": 12051,
-      "sha256": "00dcbcfdb0fafafe980644c80220384f8250092c209f1dbea1be5f1275f3a55b",
+      "bytes": 12998,
+      "sha256": "e8ac8be4342bb4634d5e8ef6b38bc33fcd5182f3ae139355234f3974f5581afb",
       "mode": 420
     },
     "catalog.json": {
-      "bytes": 28619,
-      "sha256": "c116ed2c92f8dc242ff4f1ad51bc4a05ea2f1f398cd691c02e57acbe77c379b9",
+      "bytes": 32626,
+      "sha256": "aef7f9a51982d9060b19dacc2113611c202ef9e05eecf427d015930ca49ebf39",
       "mode": 420
     },
     "detect_native.py": {
@@ -24,18 +24,18 @@
       "mode": 420
     },
     "device.py": {
-      "bytes": 10454,
-      "sha256": "5f08009546ce9f9a2597bd283485d20936abd0b3bc5b3fec411019bc83f846af",
+      "bytes": 11664,
+      "sha256": "e9158b58eecb3fe6a4e62dfdb45615b0edb9e5e2243e27e1c98cb96462753cef",
       "mode": 420
     },
     "engine.py": {
-      "bytes": 11246,
-      "sha256": "f2a122c80c8c71102b9d1a92c4a252aee23d144676d943569da9fda3def90cdb",
+      "bytes": 14057,
+      "sha256": "6d2b5afed07dc8df8123d5218dcbbeae10f27182ddeb6ea19cb43c94b98a28a9",
       "mode": 420
     },
     "firmware.py": {
-      "bytes": 5669,
-      "sha256": "c80bb22ae4ce74db3faa19cb1cff8e57a497c124be67cc18c51db4d4eeec3724",
+      "bytes": 7819,
+      "sha256": "eb8bee94ac6a5fead198361dcce810709b1c6146653d3205ceed7a21cb811c8b",
       "mode": 420
     },
     "hooks.bin": {
@@ -44,8 +44,8 @@
       "mode": 420
     },
     "install.py": {
-      "bytes": 8742,
-      "sha256": "005f47da0d10f18874ba694914cc8291f7414fb08dbdbc2bd5dcfa95d42ed880",
+      "bytes": 13331,
+      "sha256": "caeefc2691a05b5373980a9effd7477b84f497157db89d1ffd784abe59f32f47",
       "mode": 420
     },
     "install.sh": {
@@ -54,8 +54,8 @@
       "mode": 420
     },
     "patcher.py": {
-      "bytes": 4874,
-      "sha256": "60c5f22661cd15fc296fc50a4a72a9612250b720674be1999825e59365fbf18d",
+      "bytes": 6976,
+      "sha256": "e88fe097fe5a1fec78a0abc5da27f7185a2db89fe241b88387c472b41eddca27",
       "mode": 420
     },
     "runtime.py": {
