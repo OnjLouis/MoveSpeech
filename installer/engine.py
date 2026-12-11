@@ -4,13 +4,18 @@ import json
 import os
 import shutil
 import stat
+import struct
 import zipfile
 from pathlib import Path
 
 import runtime
 from device import Device, LEGACY_INIT_SHA, atomic, digest, render_init, remove_init_blocks, secure
-from patcher import build, inspect
+from patcher import build, build_compatible, inspect
 from verify import load_package, verify_manifest
+
+
+class TrialReverted(RuntimeError):
+    pass
 
 
 class Operation:
@@ -22,13 +27,14 @@ class Operation:
         self.catalog = json.loads((self.package / 'catalog.json').read_text(encoding='utf-8'))
         self.plan = None
 
-    def preflight(self, action='install'):
+    def preflight(self, action='install', force_trial=False):
         device = self.device
         device.prepare()
         if hasattr(os, 'statvfs') and os.statvfs(device.init.parent).f_flag & os.ST_RDONLY:
             raise RuntimeError('The system partition is read-only; Move was not stopped')
         if shutil.disk_usage(device.init.parent).free < 64 * 1024:
             raise RuntimeError('At least 64 KiB of free system-partition space is required')
+        previous = None
         if (device.root / 'release.json').exists():
             previous = verify_manifest((device.root / 'release.json').read_bytes(),
                                        (device.root / 'release.sig').read_bytes(), device.root)
@@ -51,7 +57,22 @@ class Operation:
                              existing=existing, original_init=base_init, generated=None,
                              init_mode=stat.S_IMODE(device.init.stat().st_mode))
             return {key: value for key, value in self.plan.items() if key not in ('generated', 'original_init')}
-        image, profile = inspect(original, self.catalog)
+        payload = (self.package / 'hooks.bin').read_bytes()
+        trial = force_trial or info['sha256'] not in self.catalog['profiles']
+        if trial and self.catalog.get('compatibility'):
+            try:
+                generated, profile = build_compatible(original, payload, self.catalog)
+            except (ValueError, KeyError, struct.error) as error:
+                raise RuntimeError('Firmware needs a new speech profile. No restart performed. '
+                                   + info['sha256'] + '. ' + str(error)) from error
+            exact = self.catalog['profiles'].get(info['sha256'])
+            if exact and exact['candidate_sha256'] != profile['candidate_sha256']:
+                raise RuntimeError('Local firmware match disagrees with the exact signed profile')
+        else:
+            _, profile = inspect(original, self.catalog)
+            generated = build(original, payload, self.catalog)
+            if force_trial:
+                raise RuntimeError('This installer has no local firmware compatibility policy')
         base_init = device.original_init(self.catalog['init_sha256'])
         target = device.native_dir / info['native_name']
         existing = device.existing_mount(target, profile['candidate_sha256'])
@@ -59,16 +80,21 @@ class Operation:
         state = dict(schema=1, native_name=info['native_name'], candidate=candidate_name,
                      stock_sha256=info['sha256'], patch_sha256=profile['candidate_sha256'],
                      version=self.manifest['version'])
+        if trial and info['sha256'] not in self.catalog['profiles']:
+            state['compatibility'] = True
+            if (not force_trial and previous and previous['sha256'] == self.manifest['sha256']
+                    and (device.root / 'enabled').is_file() and device.read_state() == state):
+                trial = False
+                profile = dict(profile, version='previously accepted local firmware', hardware_verified=True)
         candidate = device.root / candidate_name
         if candidate.exists():
             secure(candidate)
             if digest(candidate) != state['patch_sha256']:
                 raise RuntimeError('An existing candidate has unexpected contents; no overwrite attempted')
-        generated = build(original, (self.package / 'hooks.bin').read_bytes(), self.catalog)
         if shutil.disk_usage(device.root).free < 100 * 1024 * 1024:
             raise RuntimeError('At least 100 MiB of free space on the data partition is required')
         self.plan = dict(action=action, info=info, profile=profile, state=state, existing=existing,
-                         original_init=base_init, generated=generated,
+                         original_init=base_init, generated=generated, trial=trial,
                          init_mode=stat.S_IMODE(device.init.stat().st_mode))
         return {key: value for key, value in self.plan.items() if key not in ('generated', 'original_init')}
 
@@ -122,13 +148,16 @@ class Operation:
         atomic(self.device.init, render_init(self.plan['original_init']), 0o755)
         load_package(root)
 
-    def apply(self, action='install', report=print):
+    def apply(self, action='install', report=print, confirm_trial=None):
         if self.plan is None or self.plan['action'] != action:
             self.preflight(action)
         device = self.device
         state = self.plan['state']
         target, candidate = device.paths(state)
-        snapshot = self.snapshot()
+        trial = self.plan.get('trial', False)
+        if trial and confirm_trial is None:
+            raise RuntimeError('A local firmware match requires a supervised trial')
+        snapshot = None if trial else self.snapshot()
         existing = self.plan['existing']
         was_running = bool(self.lifecycle.processes(device, state))
         modified_runtime = False
@@ -141,7 +170,7 @@ class Operation:
                 device.system.set_capabilities(candidate)
                 # A migration to the public installer can adopt the exact
                 # accepted executable without interrupting its process.
-                adopt = existing is not None and os.path.samefile(existing, candidate)
+                adopt = not trial and existing is not None and os.path.samefile(existing, candidate)
                 if not adopt:
                     report('Stopping Move briefly...')
                     modified_runtime = True
@@ -150,11 +179,26 @@ class Operation:
                         if not os.path.samefile(target, existing):
                             raise RuntimeError('Executable mount changed during installation')
                         device.system.unmount(target)
-                self.deploy()
+                if trial:
+                    if digest(target) != state['stock_sha256']:
+                        raise RuntimeError('Original native executable changed before trial')
+                    device.system.bind(candidate, target)
+                    report('Starting the speech trial...')
+                    pid = self.lifecycle.start_move(device, state)
+                    if not device.system.mounted(target) or not os.path.samefile(target, candidate):
+                        raise RuntimeError('Speech trial executable was not mounted')
+                    if not confirm_trial(pid, state):
+                        raise TrialReverted('Speech trial ended. Previous startup restored.')
+                    snapshot = self.snapshot()
+                    self.deploy()
+                    if not device.activate():
+                        raise RuntimeError('Trial passed but startup verification failed')
+                else:
+                    self.deploy()
                 if adopt:
                     if not device.activate():
                         raise RuntimeError('Adopted runtime failed startup verification')
-                else:
+                elif not trial:
                     report('Starting Move with speech fixes...')
                     self.lifecycle.start_move(device, state)
                 if not device.system.mounted(target) or not os.path.samefile(target, candidate) or digest(target) != state['patch_sha256']:
@@ -181,8 +225,11 @@ class Operation:
                 report('Move Speech disabled and original startup restored. No voice settings were changed.')
             else:
                 raise ValueError('Unknown installer action')
-        except Exception:
-            report('Installation failed; restoring the previous configuration...')
+        except Exception as error:
+            if isinstance(error, TrialReverted):
+                report('Ending the trial and restoring the previous startup...')
+            else:
+                report('Installation failed. Restoring the previous configuration...')
             if modified_runtime:
                 self.lifecycle.stop_move(device, state)
                 if device.system.mounted(target):
@@ -190,7 +237,8 @@ class Operation:
                     if known is None or not os.path.samefile(target, known):
                         raise RuntimeError('Recovery refused an unrelated executable mount')
                     device.system.unmount(target)
-            self.restore_files(snapshot)
+            if snapshot is not None:
+                self.restore_files(snapshot)
             if modified_runtime and was_running:
                 self.lifecycle.start_move(device, state)
             if created_candidate and candidate.exists() and not (device.system.mounted(target) and os.path.samefile(target, candidate)):

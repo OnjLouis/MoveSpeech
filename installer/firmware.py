@@ -8,6 +8,8 @@ HEADER = struct.Struct('<16sHHIQQQIHHHHHH')
 PROGRAM = struct.Struct('<IIQQQQQQ')
 SECTION = struct.Struct('<IIQQQQIIQQ')
 MAX_IMAGE_BYTES = 128 * 1024 * 1024
+PAGE_BYTES = 4096
+MAX_OBJECT_SHIFT = 64
 
 
 def sha(data):
@@ -51,6 +53,39 @@ def normalized(code, address):
         struct.pack_into('<I', result, offset * 4, word)
         previous = original
     return bytes(result)
+
+
+def immediate(word):
+    if word & 0x7fe00000 == 0x52800000:  # MOVZ with an unshifted immediate
+        return 5, 0xffff, 1
+    if word & 0x3fc00000 == 0x39400000:  # Unsigned-offset integer load
+        return 10, 0xfff, 1 << (word >> 30)
+    raise ValueError('A reviewed firmware instruction changed form')
+
+
+def relocated_fingerprint(code, rules):
+    adjusted = bytearray(code)
+    shifts = {}
+    for kind, rule in rules.items():
+        positions = rule['positions']
+        anchor = struct.unpack_from('<I', adjusted, positions[0])[0]
+        bit, mask, scale = immediate(anchor)
+        delta = ((anchor >> bit) & mask) * scale - rule['anchor']
+        if kind == 'page':
+            delta %= PAGE_BYTES
+        elif kind != 'object' or abs(delta) > MAX_OBJECT_SHIFT or delta % 8:
+            raise ValueError('Unreviewed firmware layout shift')
+        shifts[kind] = delta
+        for position in positions:
+            word = struct.unpack_from('<I', adjusted, position)[0]
+            bit, mask, scale = immediate(word)
+            value = ((word >> bit) & mask) * scale - delta
+            if kind == 'page':
+                value %= PAGE_BYTES
+            if value % scale or not 0 <= value // scale <= mask:
+                raise ValueError('Unreviewed firmware immediate')
+            struct.pack_into('<I', adjusted, position, (word & ~(mask << bit)) | (value // scale << bit))
+    return sha(adjusted), shifts
 
 
 class Image:
@@ -104,7 +139,8 @@ class Image:
             raise ValueError('Native function is outside the supported table')
         return self.functions[index], self.functions[index + 1]
 
-    def discover(self, fingerprints):
+    def discover(self, fingerprints, relocations=None):
+        relocations = relocations or {}
         by_size = {}
         for name, item in fingerprints.items():
             by_size.setdefault(item['bytes'], []).append((name, item))
@@ -113,11 +149,26 @@ class Image:
             wanted = by_size.get(end - start)
             if not wanted:
                 continue
-            digest = sha(normalized(self.code[start - self.base:end - self.base], start))
+            code = normalized(self.code[start - self.base:end - self.base], start)
+            digest = sha(code)
             for name, item in wanted:
-                if digest == item['sha256']:
-                    matches[name].append(start + item['site_offset'])
+                rules = relocations.get(name)
+                if rules:
+                    try:
+                        actual, shifts = relocated_fingerprint(code, rules)
+                    except ValueError:
+                        continue
+                else:
+                    actual, shifts = digest, {}
+                if actual == item['sha256']:
+                    matches[name].append((start + item['site_offset'], shifts))
         if any(len(found) != 1 for found in matches.values()):
             failed = ', '.join(name for name, found in matches.items() if len(found) != 1)
             raise ValueError('Missing or ambiguous firmware functions: ' + failed)
-        return {name: found[0] for name, found in matches.items()}
+        addresses, common = {}, {}
+        for name, [(address, shifts)] in matches.items():
+            for kind, delta in shifts.items():
+                if common.setdefault(kind, delta) != delta:
+                    raise ValueError('Firmware relocation shifts disagree')
+            addresses[name] = address
+        return addresses

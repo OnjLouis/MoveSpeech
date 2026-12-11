@@ -48,18 +48,24 @@ Version 1.0.1 and later also install an offline shell entry:
 sh /data/onj-move-accessibility/install.sh --uninstall
 ```
 
-Read [the HTML manual](https://onjlouis.github.io/MoveSpeech/) before installing. Exact firmware
-and startup-script checks must pass; unknown builds are left unchanged.
-After a firmware update, run the same command again. Compatibility with
-every future firmware is not guaranteed.
+Read [the HTML manual](https://onjlouis.github.io/MoveSpeech/) before installing.
+After a firmware update, run the same installer again. If the firmware has no
+exact profile, the installer checks it against the signed compatibility rules.
+A successful match starts a ten-minute trial. Check Sampling, held-step
+Velocity and the Wi-Fi character selector using dummy input. Type `keep` and
+press Enter if all three speak, or type `revert` to end the trial. In a second
+SSH session, the installer options `--keep` and `--revert` do the same thing.
+The previous startup returns automatically if the trial expires or Move exits.
+`--yes` approves only the initial restart. `--check` reports compatibility
+without starting a trial.
 
 Uninstall the patch before applying an official firmware update, then reinstall
-afterward. The installer preserves the original native executable and refuses
-unrecognised firmware instead of guessing at patch locations.
+afterward. The startup script and firmware must pass verification. If a new
+layout fails the checks, the installer reports its firmware hash and leaves
+Move running. An updated compatibility profile is required in that case.
 
-This is an unofficial modification, not an Ableton product. The native
-executable is not overwritten or distributed here. Keep Move connected to
-power during installation.
+This unofficial modification keeps the native executable on the Move's system
+partition intact. Keep Move connected to power during installation.
 
 ## Compatibility
 

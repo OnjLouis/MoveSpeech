@@ -6,6 +6,8 @@ from pathlib import Path
 
 from firmware import Image, PROGRAM, branch, branch_target, sha
 
+SEGMENT_ALIGNMENT = 0x10000
+
 HOOK_HELPERS = {'sampling_call': 'draw_text', 'gain_call': 'draw_text',
                 'slice_count_call': 'draw_text', 'slice_waveform_call': 'waveform_draw',
                 'sample_waveform_tail': 'waveform_draw', 'step_velocity_call': 'draw_lines',
@@ -29,6 +31,11 @@ def inspect(original, catalog):
     found = image.discover(fingerprints)
     if found != profile['addresses']:
         raise ValueError('Discovered firmware functions differ from the signed profile')
+    verify_edges(image, catalog, found)
+    return image, profile
+
+
+def verify_edges(image, catalog, found):
     for name in catalog['entries']:
         address = found[name]
         word = struct.unpack_from('<I', image.code, address - image.base)[0]
@@ -41,7 +48,6 @@ def inspect(original, catalog):
         target, link = branch_target(struct.unpack_from('<I', image.code, caller-image.base)[0], caller)
         if target != image.function(found['step_velocity_call'])[0] or not link:
             raise ValueError('Velocity caller does not use the verified native ABI')
-    return image, profile
 
 
 def build(original, payload, catalog=None):
@@ -55,13 +61,45 @@ def build(original, payload, catalog=None):
     return result
 
 
+def build_compatible(original, payload, catalog):
+    policy = catalog.get('compatibility', {})
+    if catalog.get('schema') != 1 or catalog.get('product') != 'MoveSpeech' or policy.get('schema') != 1:
+        raise ValueError('No verified compatibility policy for this firmware')
+    if len(payload) != catalog['payload_bytes'] or sha(payload) != catalog['payload_sha256']:
+        raise ValueError('Invalid speech hook payload')
+    reference = catalog['profiles'][policy['reference']]
+    fingerprints = reference.get('fingerprints', catalog['fingerprints'])
+    if set(fingerprints) != set(catalog['fingerprints']):
+        raise ValueError('Compatibility policy omitted required function checks')
+    image = Image(original)
+    found = image.discover(fingerprints, policy['relocations'])
+    verify_edges(image, catalog, found)
+    highest_load = max(p[3] + p[6] for p in image.programs if p[0] == 1)
+    minimum = max(len(original), highest_load, catalog['segment_address'])
+    segment = (minimum + SEGMENT_ALIGNMENT - 1) & -SEGMENT_ALIGNMENT
+    profile = dict(version='locally matched firmware', hardware_verified=False,
+                   addresses=found, segment_address=segment)
+    result = render(image, payload, catalog, profile)
+    # Confirm that the original was changed only at the seven hook sites and
+    # the two fields that locate the relocated program table.
+    offsets = [image.text_offset + site - image.base for name, site in found.items() if name in catalog['entries']]
+    cursor = 0
+    for begin, end in sorted([(32, 40), (56, 58), *((offset, offset + 4) for offset in offsets)]):
+        if begin < cursor or original[cursor:begin] != result[cursor:begin]:
+            raise ValueError('Unexpected original firmware changes')
+        cursor = end
+    if original[cursor:] != result[cursor:len(original)]:
+        raise ValueError('Unexpected original firmware changes')
+    return result, dict(profile, candidate_sha256=sha(result))
+
+
 def render(image, payload, catalog, profile):
     original = image.data
     segment = profile.get('segment_address', catalog['segment_address'])
     payload_address = segment + (catalog['payload_address'] - catalog['segment_address'])
     if image.phnum != 12 or payload_address != segment + 0x1000 or segment < len(original):
         raise ValueError('Unsupported firmware program headers')
-    if segment % 0x10000 or payload_address + len(payload) > 64 * 1024 * 1024:
+    if segment % SEGMENT_ALIGNMENT or payload_address + len(payload) > 64 * 1024 * 1024:
         raise ValueError('Unsupported speech segment placement')
     if any(p[3] + p[6] > segment for p in image.programs if p[0] == 1):
         raise ValueError('Speech hook would overlap firmware memory')
@@ -82,7 +120,7 @@ def render(image, payload, catalog, profile):
     if phdr_count != 1:
         raise ValueError('Expected one firmware program-header segment')
     size = 0x1000 + len(adjusted)
-    table.extend(PROGRAM.pack(1, 5, segment, segment, segment, size, size, 0x10000))
+    table.extend(PROGRAM.pack(1, 5, segment, segment, segment, size, size, SEGMENT_ALIGNMENT))
     result = bytearray(original)
     for name, entry in catalog['entries'].items():
         address = profile['addresses'][name]

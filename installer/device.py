@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 from detect_native import identify_directory
+from patcher import build_compatible
 from verify import load_package
 
 CAPS = 'cap_ipc_lock,cap_sys_nice,cap_sys_resource=ep'
@@ -154,11 +155,16 @@ class Device:
         load_package(self.root)
         state = json.loads((self.root / 'state.json').read_text(encoding='utf-8'))
         if (state.get('schema') != 1 or state.get('native_name') not in ('Move', 'MoveOriginal')
-                or not re.fullmatch(r'MoveSpeech-[0-9a-f]{16}|MoveSamplingSpeech(?:-v[345])?', state.get('candidate', ''))):
+                or not re.fullmatch(r'MoveSpeech-[0-9a-f]{16}|MoveSamplingSpeech(?:-v[345])?', state.get('candidate', ''))
+                or any(not re.fullmatch(r'[0-9a-f]{64}', state.get(field, ''))
+                       for field in ('stock_sha256', 'patch_sha256'))):
             raise RuntimeError('Invalid installed speech configuration')
         catalog = json.loads((self.root / 'catalog.json').read_text(encoding='utf-8'))
         profile = catalog['profiles'].get(state.get('stock_sha256'))
-        if profile is None or state.get('patch_sha256') != profile['candidate_sha256']:
+        if profile is None and state.get('compatibility') is True and catalog.get('compatibility', {}).get('schema') == 1:
+            if state['candidate'] == 'MoveSpeech-' + state['patch_sha256'][:16]:
+                return state
+        if profile is None or state['patch_sha256'] != profile['candidate_sha256']:
             raise RuntimeError('Installed state does not match its verified firmware profile')
         return state
 
@@ -175,6 +181,15 @@ class Device:
         secure(candidate)
         if digest(candidate) != state['patch_sha256'] or not self.system.capabilities(candidate):
             raise RuntimeError('Installed speech executable failed verification')
+        if state.get('compatibility') is True:
+            info, original = self.stock()
+            if info['sha256'] != state['stock_sha256'] or info['native_name'] != state['native_name']:
+                print('Move firmware has changed. Run the Move Speech installer again; stock Move will start.', flush=True)
+                return False
+            catalog = json.loads((self.root / 'catalog.json').read_text(encoding='utf-8'))
+            _, profile = build_compatible(original, (self.root / 'hooks.bin').read_bytes(), catalog)
+            if profile['candidate_sha256'] != state['patch_sha256']:
+                raise RuntimeError('Installed trial executable does not match the verified compatibility policy')
         if self.system.mounted(target):
             if os.path.samefile(target, candidate) and digest(target) == state['patch_sha256']:
                 return True

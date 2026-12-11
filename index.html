@@ -72,9 +72,11 @@ table { border-collapse: collapse; width: 100%; } th,td { padding: .5rem; border
 <tr><td>2.1.5b2</td><td>Speech confirmed on a physical Move.</td></tr>
 <tr><td>2.1.5b1 and 2.1.1</td><td>Offline compatibility checks only; a physical-device trial is still needed.</td></tr>
 </tbody></table>
-<p>Exact executable and startup-script checks must pass. A matching version number alone is not sufficient. An unfamiliar firmware or independently modified startup script is left unchanged rather than patched speculatively.</p>
+<p>The native executable and startup script must pass verification. The installer first looks for an exact signed firmware profile. If none exists, it checks the native functions and their call sites against signed compatibility rules. If the checks fail, it reports the firmware hash and leaves Move running.</p>
 <p>Uninstall Move Speech before installing an official firmware update, so its temporary executable mount cannot interfere with the updater. After updating Move's firmware, run the same install command again. It fetches the current signed compatibility information. The installer uses Move's native executable even when Schwung provides the launcher, so you do not need a separate stock or Schwung command.</p>
-<p>Future firmware is not automatically guaranteed to work. If its profile is unavailable, wait for a Move Speech update. If the startup guard encounters a changed native executable, it declines to apply the old patch and lets unmodified Move start.</p>
+<h3>Ten-minute speech trial</h3>
+<p>If the compatibility rules match a build without an exact profile, Move restarts with a temporary patch. Check Sampling, held-step Velocity and the Wi-Fi character selector. Use dummy text in the Wi-Fi field. If all three speak, type <code>keep</code> and press Enter. Type <code>revert</code> to end the trial. You can also run the same installer with <code>--keep</code> or <code>--revert</code> in a second SSH session.</p>
+<p>Move restores its previous startup if the trial expires, you choose to revert, or the Move process exits. If SSH disconnects, you can reconnect and confirm while time remains. The original executable stays on the system partition throughout. After you keep a trial, the startup guard checks the exact firmware and rebuilds the expected patch from the signed rules before enabling it. If firmware changes again, unmodified Move starts until you run the installer again.</p>
 <h2 id="remove">Check or Remove</h2>
 <p>Check compatibility and build the patch in memory without restarting Move or changing its startup:</p>
 <pre><code>wget -qO- https://onjlouis.github.io/MoveSpeech/install.sh | sh -s -- --check</code></pre>
