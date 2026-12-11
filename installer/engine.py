@@ -80,7 +80,7 @@ class Operation:
         state = dict(schema=1, native_name=info['native_name'], candidate=candidate_name,
                      stock_sha256=info['sha256'], patch_sha256=profile['candidate_sha256'],
                      version=self.manifest['version'])
-        if trial and info['sha256'] not in self.catalog['profiles']:
+        if trial:
             state['compatibility'] = True
             if (not force_trial and previous and previous['sha256'] == self.manifest['sha256']
                     and (device.root / 'enabled').is_file() and device.read_state() == state):

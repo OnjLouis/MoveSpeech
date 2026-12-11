@@ -190,6 +190,7 @@ class Device:
             _, profile = build_compatible(original, (self.root / 'hooks.bin').read_bytes(), catalog)
             if profile['candidate_sha256'] != state['patch_sha256']:
                 raise RuntimeError('Installed trial executable does not match the verified compatibility policy')
+            print('Local firmware match rebuilt and verified', flush=True)
         if self.system.mounted(target):
             if os.path.samefile(target, candidate) and digest(target) == state['patch_sha256']:
                 return True

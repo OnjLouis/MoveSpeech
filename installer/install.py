@@ -221,7 +221,7 @@ def main():
     actions.add_argument('--uninstall', action='store_true', help='restore unmodified native Move and its startup')
     actions.add_argument('--check', action='store_true', help='check compatibility without changing startup or restarting Move')
     actions.add_argument('--status', action='store_true', help='show the installed state and last operation')
-    actions.add_argument('--trial', action='store_true', help='exercise local compatibility matching even on a known firmware build')
+    actions.add_argument('--trial', action='store_true', help='test local compatibility and startup verification even on known firmware')
     actions.add_argument('--keep', action='store_true', help='keep the speech fixes after a successful physical trial')
     actions.add_argument('--revert', action='store_true', help='end a speech trial and restore the previous startup')
     parser.add_argument('--yes', action='store_true', help='approve the brief restart without an interactive prompt')
