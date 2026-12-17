@@ -15,7 +15,7 @@ from device import Device, atomic, secure
 from engine import Operation, TrialReverted
 from verify import load_package
 
-VERSION = '1.0.7'
+VERSION = '1.0.8'
 TRIAL_SECONDS = 600
 OPERATION_WAIT_SECONDS = TRIAL_SECONDS + 240
 TERMINAL_PHASES = {'installed', 'uninstalled', 'reverted', 'failed'}

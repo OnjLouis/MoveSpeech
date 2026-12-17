@@ -69,6 +69,9 @@ partition intact. Keep Move connected to power during installation.
 
 ## Compatibility
 
+Move 2.2.0b3 was tested on a physical Move with Schwung. Sampling,
+held-step Velocity and the Wi-Fi character selector spoke.
+
 The 8 December 2026 build was tested on a physical Move with Schwung.
 Sampling, held-step Velocity and the Wi-Fi character selector spoke.
 

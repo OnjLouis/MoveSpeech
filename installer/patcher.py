@@ -61,19 +61,36 @@ def build(original, payload, catalog=None):
     return result
 
 
+def discover_compatible(image, catalog, policy):
+    matches = []
+    failures = []
+    for template in (policy, *policy.get('additional_references', ())):
+        reference = catalog['profiles'][template['reference']]
+        fingerprints = reference.get('fingerprints', catalog['fingerprints'])
+        if set(fingerprints) != set(catalog['fingerprints']):
+            raise ValueError('Compatibility policy omitted required function checks')
+        try:
+            found = image.discover(fingerprints, template['relocations'])
+            verify_edges(image, catalog, found)
+        except ValueError as error:
+            failures.append(error)
+            continue
+        if matches and matches[0] != found:
+            raise ValueError('Verified firmware reference layouts disagree')
+        matches.append(found)
+    if not matches:
+        raise failures[0]
+    return matches[0]
+
+
 def build_compatible(original, payload, catalog):
     policy = catalog.get('compatibility', {})
     if catalog.get('schema') != 1 or catalog.get('product') != 'MoveSpeech' or policy.get('schema') != 1:
         raise ValueError('No verified compatibility policy for this firmware')
     if len(payload) != catalog['payload_bytes'] or sha(payload) != catalog['payload_sha256']:
         raise ValueError('Invalid speech hook payload')
-    reference = catalog['profiles'][policy['reference']]
-    fingerprints = reference.get('fingerprints', catalog['fingerprints'])
-    if set(fingerprints) != set(catalog['fingerprints']):
-        raise ValueError('Compatibility policy omitted required function checks')
     image = Image(original)
-    found = image.discover(fingerprints, policy['relocations'])
-    verify_edges(image, catalog, found)
+    found = discover_compatible(image, catalog, policy)
     highest_load = max(p[3] + p[6] for p in image.programs if p[0] == 1)
     minimum = max(len(original), highest_load, catalog['segment_address'])
     segment = (minimum + SEGMENT_ALIGNMENT - 1) & -SEGMENT_ALIGNMENT

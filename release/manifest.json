@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "product": "MoveSpeech",
-  "version": "1.0.7",
-  "sequence": 13,
-  "summary": "Add signed compatibility matching and reversible on-device trials for future Move firmware",
-  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.7/MoveSpeech-1.0.7.zip",
-  "bytes": 35564,
-  "sha256": "d309c75fa4b4230c344f085f1f707448da03223532b5df6bcb6372f2b5d0e67c",
+  "version": "1.0.8",
+  "sequence": 15,
+  "summary": "Restore speech fixes on Move 2.2.0b3 and extend verified firmware matching.",
+  "url": "https://github.com/OnjLouis/MoveSpeech/releases/download/v1.0.8/MoveSpeech-1.0.8.zip",
+  "bytes": 36753,
+  "sha256": "45d1d9caf29d34ec34b2e4f9973b4da330a2654f155dc9e7a1ee289e571b7107",
   "files": {
     "Manual.html": {
-      "bytes": 12998,
-      "sha256": "e8ac8be4342bb4634d5e8ef6b38bc33fcd5182f3ae139355234f3974f5581afb",
+      "bytes": 13139,
+      "sha256": "7fc3b5c7465bf3f1cd00a404c01f97ac87a1d5e86d4a855559a41fd239c8aab7",
       "mode": 420
     },
     "catalog.json": {
-      "bytes": 32626,
-      "sha256": "aef7f9a51982d9060b19dacc2113611c202ef9e05eecf427d015930ca49ebf39",
+      "bytes": 40276,
+      "sha256": "fcb0bdad3108a4e87ca785709680abd1a4315e638d8e4452564e834cd91b8b91",
       "mode": 420
     },
     "detect_native.py": {
@@ -45,7 +45,7 @@
     },
     "install.py": {
       "bytes": 13331,
-      "sha256": "caeefc2691a05b5373980a9effd7477b84f497157db89d1ffd784abe59f32f47",
+      "sha256": "1168ec984599572bd23c9fc1402d0d7e2252863c0430b66b0a5425057839769d",
       "mode": 420
     },
     "install.sh": {
@@ -54,8 +54,8 @@
       "mode": 420
     },
     "patcher.py": {
-      "bytes": 6976,
-      "sha256": "e88fe097fe5a1fec78a0abc5da27f7185a2db89fe241b88387c472b41eddca27",
+      "bytes": 7550,
+      "sha256": "d927841183e6837b18fdb2d4255be228e60bdc88db6ae121c3bb9cf9ff00813e",
       "mode": 420
     },
     "runtime.py": {
